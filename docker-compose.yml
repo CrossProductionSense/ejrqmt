@@ -1,0 +1,69 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# Postgres + API. One-off jobs run in the same image:
+#   docker compose up -d db api
+#   docker compose run --rm ingest              # factors, benchmarks, point-in-time S&P 500
+#   docker compose run --rm synth               # synthetic market (no network)
+#   docker compose run --rm cli backtest configs/sp500_momentum.yaml
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inertia
+      POSTGRES_PASSWORD: inertia
+      POSTGRES_DB: inertia
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inertia -d inertia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment: &env
+      INERTIA_DATABASE_URL: postgresql+psycopg://inertia:inertia@db:5432/inertia
+      INERTIA_DATA_DIR: /data
+    volumes:
+      - appdata:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ingest:
+    build: .
+    profiles: ["jobs"]
+    environment: *env
+    volumes:
+      - appdata:/data
+    entrypoint: ["inertia", "ingest"]
+    command: ["all"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  synth:
+    build: .
+    profiles: ["jobs"]
+    environment: *env
+    entrypoint: ["inertia", "synth"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  cli:
+    build: .
+    profiles: ["jobs"]
+    environment: *env
+    volumes:
+      - appdata:/data
+    entrypoint: ["inertia"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:

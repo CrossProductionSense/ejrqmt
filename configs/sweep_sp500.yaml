@@ -1,0 +1,12 @@
+# Parameter grid for `inertia sweep configs/sp500_momentum.yaml --grid configs/sweep_sp500.yaml`.
+# Each row reports a deflated Sharpe ratio on active return vs the benchmark: the probability that the
+# configuration's true information ratio is positive after accounting for how many variants were tried.
+grid:
+  signal.lookback_days: [63, 126, 189, 252]
+  signal.skip_days: [0, 5, 21]
+  portfolio.long_quantile: [0.1, 0.2]
+heatmap:
+  x: signal.lookback_days
+  y: signal.skip_days
+  value: information_ratio
+  title: "S&P 500 momentum: best information ratio vs SPY by formation window and skip"

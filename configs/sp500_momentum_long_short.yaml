@@ -1,0 +1,25 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Dollar-neutral winners-minus-losers (top decile long, bottom decile short) on the point-in-time S&P 500.
+name: sp500_momentum_long_short
+universe: sp500
+start: 2010-01-01
+benchmark: SPY
+factor_dataset: us
+signal:
+  kind: momentum
+  lookback_days: 252
+  skip_days: 21
+portfolio:
+  rebalance: M
+  selection: quantile
+  long_quantile: 0.1
+  short_quantile: 0.1
+  weighting: equal
+  min_price: 5.0
+  min_history_days: 252
+costs:
+  commission_bps: 1.0
+  spread_bps: 5.0
+  borrow_bps_annual: 50.0
+execution:
+  lag_days: 1

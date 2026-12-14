@@ -1,0 +1,24 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# Classic 12-1 cross-sectional momentum on the point-in-time S&P 500, long-only top decile.
+name: sp500_momentum_12_1
+universe: sp500
+start: 2010-01-01
+benchmark: SPY
+factor_dataset: us
+signal:
+  kind: momentum
+  lookback_days: 252   # ~12 months of formation
+  skip_days: 21        # skip the most recent month (short-term reversal)
+portfolio:
+  rebalance: M
+  selection: quantile
+  long_quantile: 0.1   # top decile, ~50 names
+  weighting: equal
+  max_weight: 0.05
+  min_price: 5.0       # as-traded price, evaluated on the signal date
+  min_history_days: 252
+costs:
+  commission_bps: 1.0
+  spread_bps: 5.0
+execution:
+  lag_days: 1          # signal at close t, trade at close t+1

@@ -1,0 +1,26 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# Volatility-scaled momentum: 12-1 return divided by realized volatility over the same window,
+# inverse-volatility weighted. Aims to keep the momentum premium while avoiding crash-prone high-vol winners.
+name: sp500_risk_adjusted_momentum
+universe: sp500
+start: 2010-01-01
+benchmark: SPY
+factor_dataset: us
+signal:
+  kind: risk_adjusted_momentum
+  lookback_days: 252
+  skip_days: 21
+portfolio:
+  rebalance: M
+  selection: quantile
+  long_quantile: 0.1
+  weighting: inverse_vol
+  vol_window: 63
+  max_weight: 0.05
+  min_price: 5.0
+  min_history_days: 252
+costs:
+  commission_bps: 1.0
+  spread_bps: 5.0
+execution:
+  lag_days: 1
